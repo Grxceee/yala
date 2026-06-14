@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Une petite question...</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root{
+    --red-deep:#5e0c18;
+    --red-mid:#a3192e;
+    --red-bright:#ff3b54;
+    --pink-glass:#ff8fa3;
+    --gold:#ffd166;
+    --glass-fill: rgba(255,255,255,0.14);
+    --glass-fill-strong: rgba(255,255,255,0.22);
+    --glass-border: rgba(255,255,255,0.35);
+    --text-light:#fff7f3;
+    --text-soft: rgba(255,247,243,0.78);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html,body{
+    height:100%;
+    width:100%;
+    overflow:hidden;
+    font-family:'Quicksand', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body{
+    position:relative;
+    min-height:100vh;
+    background: radial-gradient(ellipse at top left, #ff4d63 0%, var(--red-mid) 42%, var(--red-deep) 100%);
+    color: var(--text-light);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 20px;
+  }
+
+  /* ---------- Ambient bubbles ---------- */
+  .bubbles{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .bubble{
+    position:absolute;
+    border-radius:50%;
+    background: linear-gradient(135deg, rgba(255,255,255,0.35), rgba(255,255,255,0.05));
+    border:1px solid rgba(255,255,255,0.25);
+    backdrop-filter: blur(2px);
+    box-shadow: inset 0 0 20px rgba(255,255,255,0.2), 0 8px 30px rgba(0,0,0,0.15);
+    animation: float 16s ease-in-out infinite;
+  }
+  .bubble.b1{ width:120px; height:120px; left:-40px; top:10%; animation-duration:18s; }
+  .bubble.b2{ width:80px; height:80px; right:-20px; top:25%; animation-duration:14s; animation-delay:-3s; }
+  .bubble.b3{ width:160px; height:160px; left:-60px; bottom:8%; animation-duration:20s; animation-delay:-7s; }
+  .bubble.b4{ width:60px; height:60px; right:5%; bottom:15%; animation-duration:12s; animation-delay:-1s; }
+  .bubble.b5{ width:100px; height:100px; right:-30px; top:60%; animation-duration:17s; animation-delay:-9s; }
+  .bubble.b6{ width:50px; height:50px; left:8%; top:75%; animation-duration:11s; animation-delay:-4s; }
+
+  @keyframes float{
+    0%   { transform: translate(0,0) scale(1); }
+    25%  { transform: translate(18px,-30px) scale(1.05); }
+    50%  { transform: translate(-10px,-60px) scale(0.97); }
+    75%  { transform: translate(-22px,-20px) scale(1.03); }
+    100% { transform: translate(0,0) scale(1); }
+  }
+
+  /* ---------- App / cards ---------- */
+  .app{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:480px;
+    height:min(720px, 92vh);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .card{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:28px;
+    padding: 36px 28px;
+    text-align:center;
+
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+      0 8px 32px rgba(0,0,0,0.25),
+      inset 0 1px 1px rgba(255,255,255,0.4),
+      inset 0 -1px 12px rgba(255,255,255,0.08);
+
+    opacity:0;
+    visibility:hidden;
+    transform: scale(0.94) translateY(14px);
+    transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s;
+    overflow:hidden;
+  }
+  .card.active{
+    opacity:1;
+    visibility:visible;
+    transform: scale(1) translateY(0);
+  }
+
+  .card::before{
+    content:"";
+    position:absolute;
+    top:-50%; left:-20%;
+    width:140%; height:140%;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.25), transparent 55%);
+    pointer-events:none;
+  }
+
+  .eyebrow{
+    font-family:'Quicksand', sans-serif;
+    font-size:13px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color: var(--gold);
+    font-weight:600;
+    opacity:0.9;
+  }
+
+  h1{
+    font-family:'Poppins', sans-serif;
+    font-size: clamp(26px, 7vw, 38px);
+    font-weight:700;
+    line-height:1.25;
+    text-shadow: 0 2px 14px rgba(0,0,0,0.25);
+  }
+
+  .sub{
+    font-size: 15px;
+    color: var(--text-soft);
+    max-width: 320px;
+    line-height:1.5;
+  }
+
+  .emoji-big{
+    font-size: clamp(48px, 14vw, 76px);
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.25));
+  }
+
+  /* ---------- Buttons ---------- */
+  .btns{
+    position:relative;
+    width:100%;
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+    justify-content:center;
+    min-height:64px;
+  }
+
+  .glass-btn{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size: 17px;
+    color: var(--text-light);
+    padding: 16px 38px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-fill-strong);
+    backdrop-filter: blur(10px);
+    box-shadow:
+      0 6px 18px rgba(0,0,0,0.2),
+      inset 0 1px 1px rgba(255,255,255,0.5);
+    cursor:pointer;
+    transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action: manipulation;
+  }
+  .glass-btn:hover{
+    transform: translateY(-3px) scale(1.03);
+    background: rgba(255,255,255,0.32);
+    box-shadow:
+      0 10px 26px rgba(0,0,0,0.25),
+      inset 0 1px 1px rgba(255,255,255,0.6);
+  }
+  .glass-btn:active{ transform: translateY(0) scale(0.98); }
+
+  .glass-btn.primary{
+    background: linear-gradient(135deg, rgba(255,209,102,0.9), rgba(255,140,90,0.85));
+    color: #5e0c18;
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+  .glass-btn.primary:hover{
+    background: linear-gradient(135deg, rgba(255,224,140,0.95), rgba(255,160,110,0.92));
+  }
+
+  /* The fleeing "non" / fleeing option */
+  .fleeing{
+    position: relative;
+    z-index: 5;
+    transition: transform 0.18s ease-out, left 0.35s ease, top 0.35s ease;
+    will-change: transform, left, top;
+  }
+  .fleeing.escaping{
+    position: fixed !important;
+    transition: left 0.35s cubic-bezier(.2,.9,.3,1.3), top 0.35s cubic-bezier(.2,.9,.3,1.3), transform 0.35s ease;
+  }
+
+  /* ---------- Choice grid (room selection) ---------- */
+  .choices{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width:100%;
+  }
+  .choices .choice-btn{
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    color: var(--text-light);
+    padding: 16px 12px;
+    border-radius: 18px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-fill);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 6px 16px rgba(0,0,0,0.18);
+    cursor:pointer;
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .choices .choice-btn:hover{
+    transform: translateY(-2px) scale(1.02);
+    background: rgba(255,255,255,0.28);
+  }
+  .choices .choice-btn:active{ transform: scale(0.97); }
+  .choices .choice-btn.wide{ grid-column: 1 / -1; }
+
+  /* ---------- Schedule cards ---------- */
+  .schedule-options{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    width:100%;
+  }
+  .schedule-card{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    text-align:left;
+    padding: 16px 18px;
+    border-radius: 18px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-fill);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 6px 16px rgba(0,0,0,0.18);
+    cursor:pointer;
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .schedule-card:hover{
+    transform: translateY(-2px) scale(1.015);
+    background: rgba(255,255,255,0.26);
+  }
+  .schedule-card .ico{ font-size: 28px; flex-shrink:0; }
+  .schedule-card .txt strong{ display:block; font-family:'Poppins',sans-serif; font-size:15px; }
+  .schedule-card .txt span{ font-size:13px; color: var(--text-soft); }
+
+  /* ---------- Recap ---------- */
+  .recap-box{
+    width:100%;
+    text-align:left;
+    background: var(--glass-fill);
+    border:1px solid var(--glass-border);
+    border-radius:18px;
+    padding: 16px 18px;
+    font-size:14px;
+    line-height:1.7;
+    backdrop-filter: blur(8px);
+  }
+  .recap-box b{ color: var(--gold); }
+
+  .status-msg{
+    font-size:13px;
+    color: var(--text-soft);
+    min-height: 18px;
+  }
+
+  /* ---------- footer note ---------- */
+  .footnote{
+    font-size:12px;
+    color: var(--text-soft);
+    line-height:1.6;
+    max-width: 320px;
+  }
+  .footnote span{ color: var(--gold); font-weight:600; }
+
+  @media (max-width: 380px){
+    .card{ padding: 28px 18px; gap:20px; border-radius:22px; }
+    .glass-btn{ padding:14px 28px; font-size:15px; }
+  }
+
+  /* respect reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .bubble{ animation: none; }
+    .card{ transition: opacity 0.2s ease; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bubbles">
+  <div class="bubble b1"></div>
+  <div class="bubble b2"></div>
+  <div class="bubble b3"></div>
+  <div class="bubble b4"></div>
+  <div class="bubble b5"></div>
+  <div class="bubble b6"></div>
+</div>
+
+<div class="app">
+
+  <!-- CARD 1 : OUI / NON -->
+  <section class="card active" id="card-intro">
+    <div class="eyebrow">Question importante</div>
+    <h1>Est-ce que tu veux doro avec moi ? 🥺</h1>
+    <div class="btns" id="intro-btns">
+      <button class="glass-btn primary" id="btn-oui">Oui</button>
+      <button class="glass-btn fleeing" id="btn-non">Non</button>
+    </div>
+    <div class="sub">(le non est un peu timide, il n'aime pas être cliqué)</div>
+  </section>
+
+  <!-- CARD 2 : CHOIX DU LIEU -->
+  <section class="card" id="card-lieu">
+    <div class="eyebrow">Étape 2</div>
+    <h1>Tu veux doro où ? 😏</h1>
+    <div class="choices" id="lieu-choices">
+      <button class="choice-btn" data-val="La chambre">🛏️ La chambre</button>
+      <button class="choice-btn" data-val="La cuisine">🍳 La cuisine</button>
+      <button class="choice-btn" data-val="Le salon">🛋️ Le salon</button>
+      <button class="choice-btn" data-val="La voiture">🚗 La voiture</button>
+      <button class="choice-btn wide" data-val="Partout, tant que c'est avec toi">💕 Partout, tant que c'est avec toi</button>
+      <button class="choice-btn wide fleeing" id="btn-jamais" data-val="Jamais avec lui">🙅 Jamais, je le ferai pas avec lui</button>
+    </div>
+  </section>
+
+  <!-- CARD 3 : "T'AS LA DALLE TOI HEIN" -->
+  <section class="card" id="card-dalle">
+    <div class="emoji-big">😏</div>
+    <h1>T'as la dalle toi hein</h1>
+  </section>
+
+  <!-- CARD 4 : HORAIRE -->
+  <section class="card" id="card-horaire">
+    <div class="eyebrow">Étape 3</div>
+    <h1>Et niveau timing ? ⏰</h1>
+    <div class="schedule-options" id="horaire-choices">
+      <button class="schedule-card" data-val="8h, au réveil, un samedi">
+        <span class="ico">🌅</span>
+        <span class="txt"><strong>8h, au réveil</strong><span>Un samedi matin, direct au réveil</span></span>
+      </button>
+      <button class="schedule-card" data-val="Samedi soir chez toi, jusqu'à 3h">
+        <span class="ico">🌙</span>
+        <span class="txt"><strong>Samedi soir, chez toi</strong><span>Jusqu'à 3h du matin</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- CARD 5 : "SI T'INSISTES" -->
+  <section class="card" id="card-insistes">
+    <div class="emoji-big">😳</div>
+    <h1>Si t'insistes...</h1>
+    <div class="sub" id="recap-loading">on prépare ton petit récap...</div>
+  </section>
+
+  <!-- CARD 6 : RÉCAP + ENVOI -->
+  <section class="card" id="card-recap">
+    <div class="eyebrow">Récapitulatif</div>
+    <h1>C'est noté 💌</h1>
+    <div class="recap-box" id="recap-content"></div>
+    <button class="glass-btn primary" id="btn-continuer">Continuer</button>
+    <div class="status-msg" id="status-msg"></div>
+    <div class="footnote" id="final-note" style="display:none;">
+      Au fait... j'ai mis le fond en <span>rouge</span> parce que c'est ta couleur préférée.
+      Et toi aussi tu es ma couleur préférée. Je t'aime 💗
+    </div>
+  </section>
+
+</div>
+
+<script>
+  /* ============================================================
+     CONFIG EMAILJS — à remplir avec tes identifiants EmailJS
+     ============================================================ */
+  const EMAILJS_PUBLIC_KEY  = "YOUR_PUBLIC_KEY";
+  const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";
+  const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+  const DEST_EMAIL = "gracedombele50@gmail.com";
+
+  if (window.emailjs && EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY") {
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+  }
+
+  /* ============================================================
+     Navigation entre cartes
+     ============================================================ */
+  const cards = {
+    intro:   document.getElementById('card-intro'),
+    lieu:    document.getElementById('card-lieu'),
+    dalle:   document.getElementById('card-dalle'),
+    horaire: document.getElementById('card-horaire'),
+    insistes:document.getElementById('card-insistes'),
+    recap:   document.getElementById('card-recap'),
+  };
+
+  function showCard(name){
+    Object.values(cards).forEach(c => c.classList.remove('active'));
+    cards[name].classList.add('active');
+  }
+
+  const answers = { lieu: '', horaire: '' };
+
+  /* ============================================================
+     Bouton "Non" qui fuit (desktop: fuit la souris / mobile: tap -> coin)
+     ============================================================ */
+  function setupFleeing(btn, onMobileTapAway){
+    const app = document.querySelector('.app');
+
+    function moveAwayFrom(x, y){
+      const rect = btn.getBoundingClientRect();
+      const appRect = app.getBoundingClientRect();
+      btn.classList.add('escaping');
+
+      // pick a random spot inside the app bounds, far-ish from x,y
+      let newX, newY, tries = 0;
+      do {
+        newX = appRect.left + Math.random() * (appRect.width - rect.width);
+        newY = appRect.top + Math.random() * (appRect.height - rect.height);
+        tries++;
+      } while (Math.hypot(newX - x, newY - y) < 120 && tries < 8);
+
+      btn.style.left = newX + 'px';
+      btn.style.top = newY + 'px';
+    }
+
+    function moveToCorner(){
+      const rect = btn.getBoundingClientRect();
+      btn.classList.add('escaping');
+      const corners = [
+        {x: 12, y: 12},
+        {x: window.innerWidth - rect.width - 12, y: 12},
+        {x: 12, y: window.innerHeight - rect.height - 12},
+        {x: window.innerWidth - rect.width - 12, y: window.innerHeight - rect.height - 12},
+      ];
+      const c = corners[Math.floor(Math.random()*corners.length)];
+      btn.style.left = c.x + 'px';
+      btn.style.top = c.y + 'px';
+    }
+
+    // Desktop: flee when cursor gets close
+    document.addEventListener('mousemove', (e) => {
+      if (!btn.offsetParent && !btn.classList.contains('escaping')) return;
+      const rect = btn.getBoundingClientRect();
+      const cx = rect.left + rect.width/2;
+      const cy = rect.top + rect.height/2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (dist < 90) {
+        moveAwayFrom(e.clientX, e.clientY);
+      }
+    });
+
+    // Touch / click: send it flying to a corner, vibrate "error"
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if ('vibrate' in navigator) {
+        navigator.vibrate([60, 40, 60, 40, 120]); // motif "erreur"
+      }
+      moveToCorner();
+      if (onMobileTapAway) onMobileTapAway();
+    });
+
+    btn.addEventListener('touchstart', (e) => {
+      // prevent the touch from also firing a synthetic click weirdly
+    }, {passive:true});
+  }
+
+  setupFleeing(document.getElementById('btn-non'));
+  setupFleeing(document.getElementById('btn-jamais'));
+
+  /* ============================================================
+     CARD 1 -> CARD 2
+     ============================================================ */
+  document.getElementById('btn-oui').addEventListener('click', () => {
+    showCard('lieu');
+  });
+
+  /* ============================================================
+     CARD 2 -> CARD 3 (lieu choisi) -> CARD 4 (après 5s)
+     ============================================================ */
+  document.getElementById('lieu-choices').addEventListener('click', (e) => {
+    const btn = e.target.closest('.choice-btn');
+    if (!btn) return;
+    if (btn.id === 'btn-jamais') return; // celui-ci fuit, on ne le traite jamais comme un choix valide
+
+    answers.lieu = btn.dataset.val;
+    showCard('dalle');
+
+    setTimeout(() => {
+      showCard('horaire');
+    }, 5000);
+  });
+
+  /* ============================================================
+     CARD 4 -> CARD 5 -> CARD 6
+     ============================================================ */
+  document.getElementById('horaire-choices').addEventListener('click', (e) => {
+    const btn = e.target.closest('.schedule-card');
+    if (!btn) return;
+
+    answers.horaire = btn.dataset.val;
+    showCard('insistes');
+
+    setTimeout(() => {
+      buildRecap();
+      showCard('recap');
+    }, 1600);
+  });
+
+  /* ============================================================
+     Construction du récap
+     ============================================================ */
+  function buildRecap(){
+    const html = `
+      <div><b>Doro :</b> Oui 💗</div>
+      <div><b>Lieu :</b> ${answers.lieu}</div>
+      <div><b>Horaire :</b> ${answers.horaire}</div>
+    `;
+    document.getElementById('recap-content').innerHTML = html;
+  }
+
+  /* ============================================================
+     CARD 6 : Bouton "Continuer" -> envoi EmailJS
+     ============================================================ */
+  document.getElementById('btn-continuer').addEventListener('click', () => {
+    const statusEl = document.getElementById('status-msg');
+    const btn = document.getElementById('btn-continuer');
+    const finalNote = document.getElementById('final-note');
+
+    const templateParams = {
+      to_email: DEST_EMAIL,
+      lieu: answers.lieu,
+      horaire: answers.horaire,
+      message: `Réponse au "doro" :\n\nLieu : ${answers.lieu}\nHoraire : ${answers.horaire}`
+    };
+
+    if (window.emailjs && EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY") {
+      btn.disabled = true;
+      statusEl.textContent = "Envoi en cours...";
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+        .then(() => {
+          statusEl.textContent = "Envoyé ✅";
+          finalNote.style.display = 'block';
+          btn.style.display = 'none';
+        })
+        .catch((err) => {
+          console.error(err);
+          statusEl.textContent = "Oups, l'envoi a échoué. Réessaie.";
+          btn.disabled = false;
+        });
+    } else {
+      // EmailJS pas encore configuré : on affiche juste la note finale
+      statusEl.textContent = "(EmailJS non configuré — récap affiché seulement)";
+      finalNote.style.display = 'block';
+      btn.style.display = 'none';
+    }
+  });
+</script>
+</body>
+</html>
